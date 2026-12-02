@@ -1,0 +1,2062 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
+    <title>GrowthLog — Daily Journal & Skill Tracker</title>
+
+    <!-- Google Fonts: Editorial Luxury Pairing -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=IBM+Plex+Sans+Thai:wght@300;400;500;600&family=Noto+Serif+Thai:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        paper: '#F7F4EF',
+                        surface: '#FDFBF7',
+                        stoneBg: '#EFEAE2',
+                        warmHover: '#EBE5DC',
+                        hairline: '#E3DBD0',
+                        ink: '#2C2825',
+                        graphite: '#57524E',
+                        muted: '#8C857E',
+                        walnut: '#5C4033',
+                        walnutDark: '#442E24',
+                        bronze: '#8C6D53',
+                        sand: '#C2A88D',
+                        olive: '#5A6B53',
+                        terracotta: '#A85444'
+                    },
+                    fontFamily: {
+                        sans: ['"IBM Plex Sans Thai"', 'sans-serif'],
+                        serif: ['"Cormorant Garamond"', '"Noto Serif Thai"', 'serif']
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Editorial Stationery Base Styling */
+        body {
+            background-color: #F7F4EF;
+            color: #2C2825;
+            font-family: 'IBM Plex Sans Thai', sans-serif;
+            -webkit-font-smoothing: antialiased;
+            padding-bottom: env(safe-area-inset-bottom);
+        }
+
+        /* Prevent iOS Safari auto-zoom on form inputs */
+        @media screen and (max-width: 1024px) {
+            input, textarea, select {
+                font-size: 16px !important;
+            }
+        }
+
+        /* Subtle Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #D8CFC4;
+            border-radius: 999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #B8ABA0;
+        }
+
+        /* Print Styles for PDF Export */
+        @media print {
+            aside, nav, .no-print, #toast-container {
+                display: none !important;
+            }
+            body, main {
+                background: #FFFFFF !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+            .print-break-inside-avoid {
+                break-inside: avoid;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col lg:flex-row selection:bg-sand/30 selection:text-walnutDark">
+
+    <!-- ==========================================
+         DESKTOP SIDEBAR NAVIGATION
+    ========================================== -->
+    <aside class="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 bg-surface border-r border-hairline z-30 no-print">
+        <!-- Brand Header -->
+        <div class="px-6 pt-7 pb-5 border-b border-hairline">
+            <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-lg bg-walnut text-surface flex items-center justify-center">
+                    <i class="ph ph-feather text-lg"></i>
+                </div>
+                <div>
+                    <h1 class="font-serif text-2xl font-semibold tracking-tight text-ink leading-none">GrowthLog</h1>
+                    <p class="text-[11px] uppercase tracking-[0.16em] text-muted mt-1">Journal & Craft</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Nav Links -->
+        <nav class="flex-1 px-4 py-5 space-y-1">
+            <button onclick="switchTab('journal')" id="nav-desktop-journal" class="nav-btn-desktop w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium transition text-left">
+                <i class="ph ph-notebook text-lg"></i>
+                <span>บันทึกประจำวัน</span>
+            </button>
+            <button onclick="switchTab('dashboard')" id="nav-desktop-dashboard" class="nav-btn-desktop w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium transition text-left">
+                <i class="ph ph-chart-line-up text-lg"></i>
+                <span>สรุปผลและสถิติ</span>
+            </button>
+            <button onclick="switchTab('vault')" id="nav-desktop-vault" class="nav-btn-desktop w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium transition text-left">
+                <i class="ph ph-folder-notch-open text-lg"></i>
+                <span>คลังไฟล์งาน</span>
+                <span id="sidebar-file-count" class="ml-auto text-[11px] px-2 py-0.5 rounded-full bg-stoneBg text-graphite">0</span>
+            </button>
+        </nav>
+
+        <!-- Streak & Weekly Goal Summary Card -->
+        <div class="px-4 pb-4 space-y-3">
+            <div class="bg-paper border border-hairline rounded-xl p-4 space-y-3">
+                <div class="flex items-center justify-between">
+                    <span class="text-[11px] uppercase tracking-[0.12em] text-muted font-medium">ความต่อเนื่อง</span>
+                    <span class="inline-flex items-center gap-1 text-xs font-semibold text-walnut">
+                        <i class="ph-fill ph-fire text-terracotta"></i>
+                        <span id="sidebar-streak">0</span> วัน
+                    </span>
+                </div>
+                <div class="space-y-1.5">
+                    <div class="flex items-center justify-between text-xs">
+                        <span class="text-graphite">เป้าหมายสัปดาห์นี้</span>
+                        <button onclick="openGoalModal()" class="text-bronze hover:text-walnut underline underline-offset-2 text-[11px]">ตั้งค่า</button>
+                    </div>
+                    <div class="w-full h-2 bg-stoneBg rounded-full overflow-hidden">
+                        <div id="sidebar-goal-bar" class="h-full bg-walnut rounded-full transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                    <div class="flex justify-between text-[11px] text-muted">
+                        <span id="sidebar-goal-progress">0 นาที</span>
+                        <span id="sidebar-goal-target">เป้า 300 นาที</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Google Sheet Sync Button -->
+            <button onclick="openGSheetModal()" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg border border-hairline bg-surface hover:bg-warmHover transition text-xs">
+                <div class="flex items-center gap-2 text-graphite">
+                    <i class="ph ph-google-logo text-base text-olive"></i>
+                    <span>Google Sheet</span>
+                </div>
+                <span id="desktop-sync-badge" class="w-2 h-2 rounded-full bg-muted" title="สถานะการเชื่อมต่อ"></span>
+            </button>
+        </div>
+    </aside>
+
+    <!-- ==========================================
+         MOBILE / IPAD TOP HEADER
+    ========================================== -->
+    <header class="lg:hidden sticky top-0 z-30 bg-surface/95 backdrop-blur-sm border-b border-hairline px-4 py-3 flex items-center justify-between no-print">
+        <div class="flex items-center gap-2">
+            <div class="w-7 h-7 rounded-lg bg-walnut text-surface flex items-center justify-center">
+                <i class="ph ph-feather text-base"></i>
+            </div>
+            <span class="font-serif text-xl font-semibold text-ink">GrowthLog</span>
+        </div>
+        <div class="flex items-center gap-2">
+            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-paper border border-hairline text-xs font-medium text-walnut">
+                <i class="ph-fill ph-fire text-terracotta"></i>
+                <span id="mobile-streak">0</span> วัน
+            </span>
+            <button onclick="openGSheetModal()" class="w-9 h-9 rounded-lg border border-hairline bg-paper flex items-center justify-center text-graphite relative" title="ซิงค์ Google Sheet">
+                <i class="ph ph-cloud-arrow-up text-lg"></i>
+                <span id="mobile-sync-badge" class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-muted"></span>
+            </button>
+        </div>
+    </header>
+
+    <!-- ==========================================
+         MAIN CONTENT AREA
+    ========================================== -->
+    <main class="flex-1 lg:pl-64 pb-24 lg:pb-12">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-10 py-6 lg:py-8">
+
+            <!-- ======================================
+                 TAB 1: DAILY JOURNAL & SKILL LOG
+            ====================================== -->
+            <section id="view-journal" class="space-y-6">
+                <!-- Date Bar & Quick Controls -->
+                <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5 border-b border-hairline">
+                    <div>
+                        <p class="text-[11px] uppercase tracking-[0.16em] text-muted font-medium">Daily Chronicle</p>
+                        <h2 id="display-thai-date" class="font-serif text-2xl sm:text-3xl font-semibold text-ink mt-1">กำลังโหลดวันที่...</h2>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2">
+                        <div class="flex items-center gap-1.5">
+                            <button onclick="changeDate(-1)" class="w-9 h-9 rounded-lg border border-hairline bg-surface hover:bg-warmHover flex items-center justify-center text-graphite transition" title="วันก่อนหน้า">
+                                <i class="ph ph-caret-left"></i>
+                            </button>
+                            <label class="relative h-9 px-3 rounded-lg border border-hairline bg-surface hover:bg-warmHover flex items-center gap-1.5 text-xs text-graphite cursor-pointer transition">
+                                <i class="ph ph-calendar-blank text-bronze shrink-0"></i>
+                                <input type="date" id="current-date-picker" onchange="loadDateData(this.value)" class="bg-transparent text-xs text-ink focus:outline-none cursor-pointer w-auto min-w-[132px]">
+                            </label>
+                            <button onclick="changeDate(1)" class="w-9 h-9 rounded-lg border border-hairline bg-surface hover:bg-warmHover flex items-center justify-center text-graphite transition" title="วันถัดไป">
+                                <i class="ph ph-caret-right"></i>
+                            </button>
+                        </div>
+                        <button onclick="goToToday()" class="h-9 px-3.5 rounded-lg border border-hairline bg-surface hover:bg-warmHover text-xs font-medium text-walnut transition">
+                            วันนี้
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Spaced Repetition Review Card (Shows if past learning exists) -->
+                <div id="review-banner" class="hidden bg-surface border border-hairline rounded-xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="flex items-start gap-3">
+                        <div class="w-9 h-9 rounded-lg bg-stoneBg text-walnut flex items-center justify-center shrink-0 mt-0.5">
+                            <i class="ph ph-sparkle text-lg"></i>
+                        </div>
+                        <div class="space-y-0.5">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <span class="text-[11px] uppercase tracking-[0.12em] text-bronze font-semibold">ทบทวนความจำ (Spaced Review)</span>
+                                <span id="review-meta" class="text-xs text-muted"></span>
+                            </div>
+                            <p id="review-content" class="text-sm text-ink leading-relaxed"></p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0 self-end sm:self-center">
+                        <button onclick="nextReviewItem()" class="px-3 py-1.5 rounded-lg border border-hairline hover:bg-warmHover text-xs text-graphite transition">
+                            สุ่มเรื่องอื่น
+                        </button>
+                        <button onclick="document.getElementById('review-banner').classList.add('hidden')" class="p-1.5 text-muted hover:text-ink transition" title="ซ่อน">
+                            <i class="ph ph-x"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Split View Grid (Left: Diary | Right: Skill Logs) -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+                    <!-- LEFT COLUMN: DAILY DIARY -->
+                    <div class="lg:col-span-6 bg-surface border border-hairline rounded-xl p-5 sm:p-6 space-y-6">
+                        <div class="flex items-center justify-between border-b border-hairline pb-3.5">
+                            <div class="flex items-center gap-2">
+                                <i class="ph ph-book-open-text text-lg text-bronze"></i>
+                                <h3 class="font-serif text-xl font-semibold text-ink">บันทึกประจำวัน</h3>
+                            </div>
+                            <span id="save-status" class="text-xs text-muted flex items-center gap-1">
+                                <i class="ph-fill ph-check-circle text-olive"></i> บันทึกแล้ว
+                            </span>
+                        </div>
+
+                        <!-- Mood Selector (Minimalist Editorial Pills) -->
+                        <div class="space-y-2.5">
+                            <div class="flex items-center justify-between">
+                                <label class="text-xs uppercase tracking-[0.12em] text-muted font-medium">อารมณ์วันนี้ (Mood)</label>
+                                <span id="mood-label" class="text-xs font-medium text-walnut">สบายใจ / ราบรื่น</span>
+                            </div>
+                            <div class="grid grid-cols-5 gap-2" id="mood-selector">
+                                <button type="button" onclick="selectMood(1)" data-mood="1" class="mood-btn py-2.5 px-1 rounded-lg border border-hairline bg-paper hover:bg-warmHover flex flex-col items-center gap-1 transition">
+                                    <i class="ph ph-cloud-rain text-xl"></i>
+                                    <span class="text-[11px]">หนักหน่วง</span>
+                                </button>
+                                <button type="button" onclick="selectMood(2)" data-mood="2" class="mood-btn py-2.5 px-1 rounded-lg border border-hairline bg-paper hover:bg-warmHover flex flex-col items-center gap-1 transition">
+                                    <i class="ph ph-cloud text-xl"></i>
+                                    <span class="text-[11px]">เหนื่อยล้า</span>
+                                </button>
+                                <button type="button" onclick="selectMood(3)" data-mood="3" class="mood-btn py-2.5 px-1 rounded-lg border border-hairline bg-paper hover:bg-warmHover flex flex-col items-center gap-1 transition">
+                                    <i class="ph ph-minus-circle text-xl"></i>
+                                    <span class="text-[11px]">เฉยๆ</span>
+                                </button>
+                                <button type="button" onclick="selectMood(4)" data-mood="4" class="mood-btn py-2.5 px-1 rounded-lg border border-hairline bg-paper hover:bg-warmHover flex flex-col items-center gap-1 transition">
+                                    <i class="ph ph-sun-horizon text-xl"></i>
+                                    <span class="text-[11px]">ราบรื่น</span>
+                                </button>
+                                <button type="button" onclick="selectMood(5)" data-mood="5" class="mood-btn py-2.5 px-1 rounded-lg border border-hairline bg-paper hover:bg-warmHover flex flex-col items-center gap-1 transition">
+                                    <i class="ph ph-sun text-xl"></i>
+                                    <span class="text-[11px]">ยอดเยี่ยม</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Architectural Energy Meter (Vertical Stepped Bars - Clean Spacing) -->
+                        <div class="space-y-2.5">
+                            <div class="flex items-center justify-between">
+                                <label class="text-xs uppercase tracking-[0.12em] text-muted font-medium">ระดับพลังงาน (Energy)</label>
+                                <span id="energy-label" class="text-xs font-medium text-walnut">60% — สมดุล</span>
+                            </div>
+                            <div class="grid grid-cols-5 gap-2.5 bg-paper border border-hairline rounded-lg px-3 pt-4 pb-3" id="energy-selector">
+                                <button type="button" onclick="selectEnergy(1)" data-energy="1" class="energy-btn flex flex-col items-center gap-2 group focus:outline-none" title="20% หมดแรง">
+                                    <div class="w-full h-12 flex items-end">
+                                        <div class="energy-bar w-full h-3 rounded-sm bg-hairline transition-all"></div>
+                                    </div>
+                                    <span class="energy-num text-[11px] leading-none font-medium text-muted transition-colors">20%</span>
+                                </button>
+                                <button type="button" onclick="selectEnergy(2)" data-energy="2" class="energy-btn flex flex-col items-center gap-2 group focus:outline-none" title="40% ล้าๆ">
+                                    <div class="w-full h-12 flex items-end">
+                                        <div class="energy-bar w-full h-5 rounded-sm bg-hairline transition-all"></div>
+                                    </div>
+                                    <span class="energy-num text-[11px] leading-none font-medium text-muted transition-colors">40%</span>
+                                </button>
+                                <button type="button" onclick="selectEnergy(3)" data-energy="3" class="energy-btn flex flex-col items-center gap-2 group focus:outline-none" title="60% สมดุล">
+                                    <div class="w-full h-12 flex items-end">
+                                        <div class="energy-bar w-full h-7 rounded-sm bg-hairline transition-all"></div>
+                                    </div>
+                                    <span class="energy-num text-[11px] leading-none font-medium text-muted transition-colors">60%</span>
+                                </button>
+                                <button type="button" onclick="selectEnergy(4)" data-energy="4" class="energy-btn flex flex-col items-center gap-2 group focus:outline-none" title="80% ตื่นตัว">
+                                    <div class="w-full h-12 flex items-end">
+                                        <div class="energy-bar w-full h-9 rounded-sm bg-hairline transition-all"></div>
+                                    </div>
+                                    <span class="energy-num text-[11px] leading-none font-medium text-muted transition-colors">80%</span>
+                                </button>
+                                <button type="button" onclick="selectEnergy(5)" data-energy="5" class="energy-btn flex flex-col items-center gap-2 group focus:outline-none" title="100% เต็มเปี่ยม">
+                                    <div class="w-full h-12 flex items-end">
+                                        <div class="energy-bar w-full h-12 rounded-sm bg-hairline transition-all"></div>
+                                    </div>
+                                    <span class="energy-num text-[11px] leading-none font-medium text-muted transition-colors">100%</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Story Textarea -->
+                        <div class="space-y-1.5">
+                            <label for="diary-story" class="text-xs uppercase tracking-[0.12em] text-muted font-medium">เรื่องราวและเหตุการณ์สำคัญวันนี้</label>
+                            <textarea id="diary-story" rows="5" oninput="autoSaveTrigger()" placeholder="วันนี้มีเหตุการณ์อะไรน่าจดจำ หรือทำอะไรสำเร็จบ้าง..." class="w-full px-3.5 py-3 bg-paper border border-hairline rounded-lg text-sm text-ink placeholder:text-muted/70 focus:border-bronze focus:bg-surface focus:outline-none leading-relaxed transition"></textarea>
+                        </div>
+
+                        <!-- Reflection / Gratitude -->
+                        <div class="space-y-1.5">
+                            <label for="diary-reflection" class="text-xs uppercase tracking-[0.12em] text-muted font-medium">สิ่งที่ขอบคุณ / สะท้อนคิดเพื่อพรุ่งนี้</label>
+                            <textarea id="diary-reflection" rows="3" oninput="autoSaveTrigger()" placeholder="ขอบคุณสิ่งเล็กๆ หรือจดสิ่งที่อยากปรับปรุงในวันถัดไป..." class="w-full px-3.5 py-3 bg-paper border border-hairline rounded-lg text-sm text-ink placeholder:text-muted/70 focus:border-bronze focus:bg-surface focus:outline-none leading-relaxed transition"></textarea>
+                        </div>
+
+                        <!-- Daily File Attachments -->
+                        <div class="space-y-2.5 pt-2 border-t border-hairline">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs uppercase tracking-[0.12em] text-muted font-medium">ไฟล์งาน / รูปภาพประจำวัน</span>
+                                <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-hairline bg-paper hover:bg-warmHover text-xs font-medium text-walnut cursor-pointer transition">
+                                    <i class="ph ph-paperclip"></i>
+                                    <span>แนบไฟล์</span>
+                                    <input type="file" id="daily-file-input" multiple onchange="handleDailyFileUpload(event)" class="hidden">
+                                </label>
+                            </div>
+                            <div id="daily-attachments-list" class="space-y-2">
+                                <!-- Daily attachments rendered here -->
+                            </div>
+                        </div>
+
+                        <!-- Manual Save Button -->
+                        <div class="pt-2 flex items-center justify-between gap-3">
+                            <span class="text-[11px] text-muted">บันทึกอัตโนมัติขณะพิมพ์</span>
+                            <button type="button" onclick="saveCurrentDay(true)" class="px-5 py-2.5 rounded-lg bg-walnut hover:bg-walnutDark text-surface text-xs font-medium tracking-wide transition flex items-center gap-2">
+                                <i class="ph ph-floppy-disk text-sm"></i>
+                                <span>บันทึกวันนี้</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- RIGHT COLUMN: SKILL LEARNING LOGS -->
+                    <div class="lg:col-span-6 bg-surface border border-hairline rounded-xl p-5 sm:p-6 space-y-5">
+                        <div class="flex items-center justify-between border-b border-hairline pb-3.5">
+                            <div class="flex items-center gap-2">
+                                <i class="ph ph-graduation-cap text-lg text-bronze"></i>
+                                <h3 class="font-serif text-xl font-semibold text-ink">บันทึกการเรียนรู้ทักษะ</h3>
+                            </div>
+                            <span id="today-total-skill-time" class="text-xs font-medium text-walnut bg-stoneBg px-3 py-1 rounded-full">
+                                วันนี้: 0 นาที
+                            </span>
+                        </div>
+
+                        <!-- My Skills Catalog (Quick Select, Add & Delete) -->
+                        <div class="bg-paper border border-hairline rounded-lg p-3.5 space-y-2.5">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-[11px] uppercase tracking-[0.12em] text-muted font-medium">รายการสกิลของฉัน (แตะเพื่อเลือก)</span>
+                                <button type="button" onclick="toggleAddSkillInput()" class="text-xs font-medium text-walnut hover:text-bronze flex items-center gap-1 transition">
+                                    <i class="ph ph-plus-circle"></i>
+                                    <span>เพิ่มสกิลใหม่</span>
+                                </button>
+                            </div>
+                            <div id="add-skill-catalog-row" class="hidden flex items-center gap-2">
+                                <input type="text" id="new-catalog-skill-input" onkeydown="if(event.key==='Enter'){event.preventDefault();addSkillToCatalog();}" placeholder="พิมพ์ชื่อสกิลใหม่ เช่น SQL, วาดรูป..." class="flex-1 px-3 py-1.5 bg-surface border border-hairline rounded-lg text-xs text-ink focus:border-bronze focus:outline-none">
+                                <button type="button" onclick="addSkillToCatalog()" class="px-3 py-1.5 rounded-lg bg-walnut hover:bg-walnutDark text-surface text-xs font-medium transition shrink-0">เพิ่ม</button>
+                                <button type="button" onclick="toggleAddSkillInput(false)" class="p-1.5 text-muted hover:text-ink transition" title="ปิด">
+                                    <i class="ph ph-x"></i>
+                                </button>
+                            </div>
+                            <div id="skill-catalog-chips" class="flex flex-wrap gap-1.5">
+                                <!-- Skill chips rendered dynamically -->
+                            </div>
+                        </div>
+
+                        <!-- Add Skill Log Form -->
+                        <form id="skill-form" onsubmit="addSkillLog(event)" class="bg-paper border border-hairline rounded-xl p-4 space-y-3.5">
+                            <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+                                <div class="sm:col-span-8 space-y-1">
+                                    <label class="text-[11px] uppercase tracking-[0.1em] text-muted font-medium">ชื่อสกิลที่ฝึก *</label>
+                                    <input type="text" id="skill-name" list="skill-suggestions" required placeholder="เช่น Python, ภาษาอังกฤษ..." class="w-full px-3 py-2 bg-surface border border-hairline rounded-lg text-sm text-ink focus:border-bronze focus:outline-none">
+                                    <datalist id="skill-suggestions"></datalist>
+                                </div>
+                                <div class="sm:col-span-4 space-y-1">
+                                    <label class="text-[11px] uppercase tracking-[0.1em] text-muted font-medium">เวลา (นาที) *</label>
+                                    <input type="number" id="skill-duration" min="1" max="1440" required value="30" class="w-full px-3 py-2 bg-surface border border-hairline rounded-lg text-sm text-ink focus:border-bronze focus:outline-none">
+                                </div>
+                            </div>
+
+                            <div class="space-y-1">
+                                <label class="text-[11px] uppercase tracking-[0.1em] text-muted font-medium">สิ่งที่ได้เรียนรู้วันนี้ (Key Takeaways) *</label>
+                                <textarea id="skill-learned" rows="2" required placeholder="สรุปสั้นๆ ว่าวันนี้เข้าใจเรื่องอะไรใหม่ หรือทำโปรเจกต์อะไรไป..." class="w-full px-3 py-2 bg-surface border border-hairline rounded-lg text-sm text-ink focus:border-bronze focus:outline-none"></textarea>
+                            </div>
+
+                            <div class="space-y-1">
+                                <label class="text-[11px] uppercase tracking-[0.1em] text-muted font-medium">จุดที่ติดขัด / แผนฝึกครั้งหน้า (ไม่บังคับ)</label>
+                                <input type="text" id="skill-next" placeholder="เช่น พรุ่งนี้จะลองทำโจทย์บทที่ 4 ต่อ..." class="w-full px-3 py-2 bg-surface border border-hairline rounded-lg text-sm text-ink focus:border-bronze focus:outline-none">
+                            </div>
+
+                            <!-- Stage Files for this Skill -->
+                            <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                                <label class="inline-flex items-center gap-1.5 text-xs text-graphite hover:text-walnut cursor-pointer transition">
+                                    <i class="ph ph-upload-simple text-base text-bronze"></i>
+                                    <span>แนบไฟล์งานสกิลนี้ (รูป, PDF, โค้ด)</span>
+                                    <input type="file" id="skill-file-input" multiple onchange="stageSkillFiles(event)" class="hidden">
+                                </label>
+                                <button type="submit" class="px-4 py-2 rounded-lg bg-walnut hover:bg-walnutDark text-surface text-xs font-medium transition flex items-center gap-1.5 ml-auto">
+                                    <i class="ph ph-plus"></i>
+                                    <span>เพิ่มบันทึกสกิล</span>
+                                </button>
+                            </div>
+                            <div id="staged-skill-files" class="flex flex-wrap gap-1.5 empty:hidden"></div>
+                        </form>
+
+                        <!-- Logged Skills List for Current Date -->
+                        <div class="space-y-3">
+                            <h4 class="text-xs uppercase tracking-[0.12em] text-muted font-medium">รายการสกิลที่บันทึกไว้ในวันนี้</h4>
+                            <div id="skill-logs-list" class="space-y-3">
+                                <!-- Skill cards rendered here -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ======================================
+                 TAB 2: DASHBOARD & ANALYTICS
+            ====================================== -->
+            <section id="view-dashboard" class="hidden space-y-6">
+                <!-- Header & Export Controls -->
+                <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5 border-b border-hairline">
+                    <div>
+                        <p class="text-[11px] uppercase tracking-[0.16em] text-muted font-medium">Insights & Progress</p>
+                        <h2 class="font-serif text-2xl sm:text-3xl font-semibold text-ink mt-1">สรุปพัฒนาการและสถิติ</h2>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2 no-print">
+                        <button onclick="openGoalModal()" class="px-3.5 py-2 rounded-lg border border-hairline bg-surface hover:bg-warmHover text-xs font-medium text-graphite transition flex items-center gap-1.5">
+                            <i class="ph ph-target text-bronze"></i>
+                            <span>ตั้งเป้าหมายสัปดาห์</span>
+                        </button>
+                        <button onclick="exportMarkdownReport()" class="px-3.5 py-2 rounded-lg border border-hairline bg-surface hover:bg-warmHover text-xs font-medium text-graphite transition flex items-center gap-1.5">
+                            <i class="ph ph-file-md text-bronze"></i>
+                            <span>ส่งออก Markdown</span>
+                        </button>
+                        <button onclick="window.print()" class="px-3.5 py-2 rounded-lg bg-walnut hover:bg-walnutDark text-surface text-xs font-medium transition flex items-center gap-1.5">
+                            <i class="ph ph-printer"></i>
+                            <span>พิมพ์ / PDF</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Summary KPI Cards -->
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="bg-surface border border-hairline rounded-xl p-4 sm:p-5">
+                        <span class="text-[11px] uppercase tracking-[0.12em] text-muted">ชั่วโมงฝึกสะสม</span>
+                        <p id="stat-total-hours" class="font-serif text-3xl font-semibold text-walnut mt-1">0 ชม.</p>
+                        <span id="stat-total-sessions" class="text-xs text-muted">0 ครั้ง</span>
+                    </div>
+                    <div class="bg-surface border border-hairline rounded-xl p-4 sm:p-5">
+                        <span class="text-[11px] uppercase tracking-[0.12em] text-muted">บันทึกทั้งหมด</span>
+                        <p id="stat-total-days" class="font-serif text-3xl font-semibold text-ink mt-1">0 วัน</p>
+                        <span class="text-xs text-muted">ความต่อเนื่อง <span id="stat-streak-inline" class="text-walnut font-medium">0</span> วัน</span>
+                    </div>
+                    <div class="bg-surface border border-hairline rounded-xl p-4 sm:p-5">
+                        <span class="text-[11px] uppercase tracking-[0.12em] text-muted">อารมณ์เฉลี่ย</span>
+                        <p id="stat-avg-mood" class="font-serif text-3xl font-semibold text-ink mt-1">-</p>
+                        <span class="text-xs text-muted">จากเต็ม 5.0</span>
+                    </div>
+                    <div class="bg-surface border border-hairline rounded-xl p-4 sm:p-5">
+                        <span class="text-[11px] uppercase tracking-[0.12em] text-muted">เป้าหมายสัปดาห์นี้</span>
+                        <p id="stat-weekly-pct" class="font-serif text-3xl font-semibold text-olive mt-1">0%</p>
+                        <span id="stat-weekly-detail" class="text-xs text-muted">0 / 300 นาที</span>
+                    </div>
+                </div>
+
+                <!-- Skill Progress & Energy Correlation Grid -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <!-- Skill Breakdown -->
+                    <div class="lg:col-span-7 bg-surface border border-hairline rounded-xl p-5 sm:p-6 space-y-4 print-break-inside-avoid">
+                        <h3 class="font-serif text-xl font-semibold text-ink border-b border-hairline pb-3">ชั่วโมงสะสมแยกตามทักษะ</h3>
+                        <div id="dashboard-skill-bars" class="space-y-3.5">
+                            <!-- Skill bars rendered here -->
+                        </div>
+                    </div>
+
+                    <!-- Energy vs Learning Time Correlation -->
+                    <div class="lg:col-span-5 bg-surface border border-hairline rounded-xl p-5 sm:p-6 space-y-4 print-break-inside-avoid">
+                        <div>
+                            <h3 class="font-serif text-xl font-semibold text-ink">ระดับพลังงาน vs เวลาฝึกเฉลี่ย</h3>
+                            <p class="text-xs text-muted mt-0.5">วิเคราะห์ว่าพลังงานในแต่ละวันส่งผลต่อเวลาเรียนรู้อย่างไร</p>
+                        </div>
+                        <div id="energy-correlation-chart" class="space-y-3 pt-2">
+                            <!-- Correlation bars rendered here -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Searchable Journal History -->
+                <div class="bg-surface border border-hairline rounded-xl p-5 sm:p-6 space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-hairline pb-4">
+                        <h3 class="font-serif text-xl font-semibold text-ink">ประวัติบันทึกย้อนหลัง</h3>
+                        <div class="relative w-full sm:w-72 no-print">
+                            <i class="ph ph-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-muted"></i>
+                            <input type="text" id="history-search" oninput="renderHistoryList()" placeholder="ค้นหาไดอารี่ หรือชื่อสกิล..." class="w-full pl-9 pr-3 py-2 bg-paper border border-hairline rounded-lg text-xs text-ink focus:border-bronze focus:outline-none">
+                        </div>
+                    </div>
+                    <div id="history-list" class="divide-y divide-hairline">
+                        <!-- History entries rendered here -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- ======================================
+                 TAB 3: FILE VAULT (INDEXEDDB)
+            ====================================== -->
+            <section id="view-vault" class="hidden space-y-6">
+                <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5 border-b border-hairline">
+                    <div>
+                        <p class="text-[11px] uppercase tracking-[0.16em] text-muted font-medium">Local File Archive</p>
+                        <h2 class="font-serif text-2xl sm:text-3xl font-semibold text-ink mt-1">คลังไฟล์งานและเอกสารฝึกฝน</h2>
+                    </div>
+                    <div class="relative w-full sm:w-64">
+                        <i class="ph ph-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-muted"></i>
+                        <input type="text" id="vault-search" oninput="renderVault()" placeholder="ค้นหาชื่อไฟล์ หรือสกิล..." class="w-full pl-9 pr-3 py-2 bg-surface border border-hairline rounded-lg text-xs text-ink focus:border-bronze focus:outline-none">
+                    </div>
+                </div>
+
+                <div class="bg-paper border border-hairline rounded-xl p-4 flex items-start gap-3 text-xs text-graphite">
+                    <i class="ph ph-info text-base text-bronze shrink-0 mt-0.5"></i>
+                    <p>ไฟล์ทั้งหมดถูกจัดเก็บไว้ใน <strong>IndexedDB</strong> ภายในเบราว์เซอร์ของอุปกรณ์นี้ (รองรับไฟล์รูปภาพ, PDF, และโค้ดขนาดใหญ่โดยไม่เปลืองพื้นที่ LocalStorage) เพื่อความเป็นส่วนตัวสูงสุด</p>
+                </div>
+
+                <div id="vault-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <!-- Vault files rendered here -->
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- ==========================================
+         MOBILE / IPAD BOTTOM TAB BAR
+    ========================================== -->
+    <nav class="lg:hidden fixed bottom-0 inset-x-0 bg-surface/95 backdrop-blur-sm border-t border-hairline z-30 no-print pb-[env(safe-area-inset-bottom)]">
+        <div class="grid grid-cols-3 h-16">
+            <button onclick="switchTab('journal')" id="nav-mobile-journal" class="nav-btn-mobile flex flex-col items-center justify-center gap-1 text-[11px] font-medium transition">
+                <i class="ph ph-notebook text-xl"></i>
+                <span>บันทึก</span>
+            </button>
+            <button onclick="switchTab('dashboard')" id="nav-mobile-dashboard" class="nav-btn-mobile flex flex-col items-center justify-center gap-1 text-[11px] font-medium transition">
+                <i class="ph ph-chart-line-up text-xl"></i>
+                <span>สถิติ</span>
+            </button>
+            <button onclick="switchTab('vault')" id="nav-mobile-vault" class="nav-btn-mobile flex flex-col items-center justify-center gap-1 text-[11px] font-medium transition">
+                <i class="ph ph-folder-notch-open text-xl"></i>
+                <span>คลังไฟล์</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- ==========================================
+         MODALS
+    ========================================== -->
+
+    <!-- 1. Google Sheet Sync Modal -->
+    <div id="gsheet-modal" onclick="if(event.target===this) closeModal('gsheet-modal')" class="fixed inset-0 bg-ink/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-surface rounded-xl max-w-xl w-full p-6 border border-hairline shadow-2xl space-y-5 my-8">
+            <div class="flex items-center justify-between border-b border-hairline pb-3">
+                <div class="flex items-center gap-2">
+                    <i class="ph ph-google-logo text-xl text-olive"></i>
+                    <h3 class="font-serif text-xl font-semibold text-ink">ซิงค์ข้อมูลกับ Google Sheet</h3>
+                </div>
+                <button onclick="closeModal('gsheet-modal')" class="text-muted hover:text-ink p-1"><i class="ph ph-x text-lg"></i></button>
+            </div>
+
+            <div class="space-y-4">
+                <div class="space-y-1.5">
+                    <label class="text-xs font-medium text-graphite">Google Apps Script Web App URL</label>
+                    <input type="url" id="gsheet-url-input" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3.5 py-2.5 bg-paper border border-hairline rounded-lg text-xs text-ink focus:border-bronze focus:outline-none">
+                </div>
+
+                <div class="space-y-2.5 bg-paper border border-hairline rounded-lg p-3.5">
+                    <label class="flex items-center justify-between cursor-pointer text-xs text-ink">
+                        <span>ดึงข้อมูลล่าสุดจาก Google Sheet ทุกครั้งที่เปิดแอป</span>
+                        <input type="checkbox" id="gsheet-autopull-toggle" class="accent-walnut w-4 h-4">
+                    </label>
+                    <label class="flex items-center justify-between cursor-pointer text-xs text-ink">
+                        <span>ส่งข้อมูลขึ้น Google Sheet อัตโนมัติเมื่อกดบันทึก</span>
+                        <input type="checkbox" id="gsheet-autosync-toggle" class="accent-walnut w-4 h-4">
+                    </label>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                    <button onclick="saveGSheetConfig()" class="px-4 py-2 rounded-lg bg-walnut hover:bg-walnutDark text-surface text-xs font-medium transition">
+                        บันทึกการตั้งค่า
+                    </button>
+                    <button onclick="syncToGoogleSheet(true)" class="px-4 py-2 rounded-lg border border-hairline bg-paper hover:bg-warmHover text-xs font-medium text-ink transition flex items-center gap-1.5">
+                        <i class="ph ph-cloud-arrow-up"></i> ส่งข้อมูลขึ้นชีต
+                    </button>
+                    <button onclick="pullFromGoogleSheet(false)" class="px-4 py-2 rounded-lg border border-hairline bg-paper hover:bg-warmHover text-xs font-medium text-ink transition flex items-center gap-1.5">
+                        <i class="ph ph-cloud-arrow-down"></i> ดึงข้อมูลลงมา
+                    </button>
+                </div>
+
+                <p id="gsheet-last-sync" class="text-[11px] text-muted">ยังไม่เคยซิงค์ข้อมูล</p>
+
+                <!-- Collapsible Apps Script Guide -->
+                <details class="bg-paper border border-hairline rounded-lg p-3.5 text-xs">
+                    <summary class="font-medium text-walnut cursor-pointer select-none">ดูวิธีสร้างและโค้ด Google Apps Script (คลิกเพื่อเปิด)</summary>
+                    <div class="mt-3 space-y-2 text-graphite">
+                        <ol class="list-decimal list-inside space-y-1">
+                            <li>สร้าง Google Sheet ใหม่ แล้วไปที่เมนู <strong>ส่วนขยาย (Extensions) &gt; Apps Script</strong></li>
+                            <li>ลบโค้ดเดิมออก แล้ววางโค้ดด้านล่างนี้ลงไป กดบันทึก</li>
+                            <li>กดปุ่ม <strong>ทำให้ใช้งานได้ (Deploy) &gt; การทำให้ใช้งานได้รายการใหม่ &gt; เว็บแอป</strong></li>
+                            <li>ตั้งค่าผู้มีสิทธิ์เข้าถึงเป็น <strong>ทุกคน (Anyone)</strong> แล้วคัดลอก URL มาวางด้านบน</li>
+                        </ol>
+                        <div class="relative mt-2">
+                            <pre id="apps-script-code" class="bg-ink text-paper p-3 rounded-lg text-[11px] overflow-x-auto leading-relaxed">function doGet() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const sheet = ss.getSheetByName('Raw_Backup');
+  let data = {};
+  if (sheet && sheet.getLastRow() >= 2) {
+    try { data = JSON.parse(sheet.getRange('A2').getValue()); } catch(e) {}
+  }
+  return ContentService.createTextOutput(JSON.stringify({ status: 'success', data: data }))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e) {
+  const payload = JSON.parse(e.postData.contents);
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+
+  // 1. Save JSON backup for 2-way sync
+  let raw = ss.getSheetByName('Raw_Backup') || ss.insertSheet('Raw_Backup');
+  raw.clear();
+  raw.appendRow(['JSON_DATA', 'UPDATED_AT']);
+  raw.appendRow([JSON.stringify(payload.data), new Date().toISOString()]);
+
+  // 2. Human-readable Diary Sheet
+  let diary = ss.getSheetByName('Diary_Entries') || ss.insertSheet('Diary_Entries');
+  diary.clear();
+  diary.appendRow(['Date', 'Mood (1-5)', 'Energy (1-5)', 'Story', 'Reflection', 'Updated At']);
+  Object.keys(payload.data).sort().reverse().forEach(date => {
+    const d = payload.data[date];
+    diary.appendRow([date, d.mood, d.energy, d.story, d.reflection, d.updatedAt || '']);
+  });
+
+  // 3. Human-readable Skill Logs Sheet
+  let skills = ss.getSheetByName('Skill_Logs') || ss.insertSheet('Skill_Logs');
+  skills.clear();
+  skills.appendRow(['Date', 'Skill', 'Minutes', 'Key Takeaways', 'Next Step']);
+  Object.keys(payload.data).sort().reverse().forEach(date => {
+    (payload.data[date].skills || []).forEach(s => {
+      skills.appendRow([date, s.name, s.duration, s.learned, s.next || '']);
+    });
+  });
+
+  return ContentService.createTextOutput(JSON.stringify({ status: 'success' }))
+    .setMimeType(ContentService.MimeType.JSON);
+}</pre>
+                            <button onclick="copyAppsScript()" class="mt-2 px-3 py-1.5 rounded-md bg-stoneBg hover:bg-warmHover text-ink font-medium transition">
+                                คัดลอกโค้ด Apps Script
+                            </button>
+                        </div>
+                    </div>
+                </details>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. Weekly Goal Modal -->
+    <div id="goal-modal" onclick="if(event.target===this) closeModal('goal-modal')" class="fixed inset-0 bg-ink/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-surface rounded-xl max-w-sm w-full p-6 border border-hairline shadow-xl space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="font-serif text-xl font-semibold text-ink">เป้าหมายฝึกสกิลรายสัปดาห์</h3>
+                <button onclick="closeModal('goal-modal')" class="text-muted hover:text-ink"><i class="ph ph-x"></i></button>
+            </div>
+            <div class="space-y-1.5">
+                <label class="text-xs text-graphite">จำนวนนาทีเป้าหมายต่อสัปดาห์ (เช่น 300 นาที = 5 ชม.)</label>
+                <input type="number" id="weekly-goal-input" min="15" max="5000" step="15" class="w-full px-3.5 py-2.5 bg-paper border border-hairline rounded-lg text-sm text-ink focus:border-bronze focus:outline-none">
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+                <button onclick="closeModal('goal-modal')" class="px-4 py-2 rounded-lg border border-hairline text-xs text-graphite hover:bg-warmHover">ยกเลิก</button>
+                <button onclick="saveWeeklyGoal()" class="px-4 py-2 rounded-lg bg-walnut hover:bg-walnutDark text-surface text-xs font-medium">บันทึกเป้าหมาย</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. File Preview Modal -->
+    <div id="preview-modal" onclick="if(event.target===this) closePreviewModal()" class="fixed inset-0 bg-ink/70 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-surface rounded-xl max-w-3xl w-full max-h-[90vh] flex flex-col border border-hairline shadow-2xl overflow-hidden">
+            <div class="px-5 py-3.5 border-b border-hairline flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                    <h4 id="preview-filename" class="text-sm font-semibold text-ink truncate">ชื่อไฟล์</h4>
+                    <p id="preview-filemeta" class="text-[11px] text-muted"></p>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                    <a id="preview-download-btn" href="#" download class="px-3 py-1.5 rounded-lg bg-walnut hover:bg-walnutDark text-surface text-xs font-medium transition flex items-center gap-1">
+                        <i class="ph ph-download-simple"></i> ดาวน์โหลด
+                    </a>
+                    <button onclick="closePreviewModal()" class="p-1.5 text-muted hover:text-ink"><i class="ph ph-x text-lg"></i></button>
+                </div>
+            </div>
+            <div id="preview-body" class="p-5 overflow-auto flex-1 bg-paper flex items-center justify-center min-h-[260px]">
+                <!-- Preview content injected here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- 4. Custom Confirmation Modal -->
+    <div id="confirm-modal" onclick="if(event.target===this) closeModal('confirm-modal')" class="fixed inset-0 bg-ink/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-surface rounded-xl max-w-sm w-full p-6 shadow-xl border border-hairline space-y-4">
+            <h3 id="confirm-title" class="font-serif text-xl font-semibold text-ink">ยืนยันการทำรายการ</h3>
+            <p id="confirm-message" class="text-sm text-graphite leading-relaxed"></p>
+            <div class="flex justify-end gap-2 pt-2">
+                <button onclick="closeModal('confirm-modal')" class="px-4 py-2 rounded-lg border border-hairline text-xs text-graphite hover:bg-warmHover">ยกเลิก</button>
+                <button id="confirm-ok-btn" class="px-4 py-2 rounded-lg bg-terracotta hover:opacity-90 text-surface text-xs font-medium">ยืนยัน</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-20 lg:bottom-6 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- ==========================================
+         APPLICATION JAVASCRIPT
+    ========================================== -->
+    <script>
+        // ==========================================
+        // CONSTANTS & STATE
+        // ==========================================
+        const STORAGE_KEY = 'growthlog_journal_data_v1';
+        const GSHEET_CONFIG_KEY = 'growthlog_gsheet_config_v2';
+        const SETTINGS_KEY = 'growthlog_user_settings_v1';
+        const SKILLS_CATALOG_KEY = 'growthlog_skills_catalog_v1';
+
+        const DEFAULT_SKILLS = [
+            "Python Programming",
+            "ภาษาอังกฤษ (English)",
+            "UI/UX Design",
+            "Data Analysis",
+            "การพูดในที่สาธารณะ",
+            "การอ่านหนังสือ"
+        ];
+
+        const MOOD_LABELS = {
+            1: "หนักหน่วง / กดดัน",
+            2: "เหนื่อยล้า / ซึมๆ",
+            3: "เฉยๆ / ปกติ",
+            4: "สบายใจ / ราบรื่น",
+            5: "ยอดเยี่ยม / มีพลังบวก"
+        };
+
+        const ENERGY_STATES = {
+            1: { pct: "20%", label: "หมดแรง" },
+            2: { pct: "40%", label: "ล้าๆ" },
+            3: { pct: "60%", label: "สมดุล" },
+            4: { pct: "80%", label: "ตื่นตัว" },
+            5: { pct: "100%", label: "เต็มเปี่ยม" }
+        };
+
+        const IDB_NAME = 'GrowthLogFileVault';
+        const IDB_STORE = 'files';
+        let dbInstance = null;
+
+        let appData = {};
+        let userSkills = [];
+        let gsheetConfig = { url: '', autoSync: false, autoPullOnLoad: true, lastSync: '' };
+        let userSettings = { weeklyGoalMinutes: 300 };
+
+        let currentDateStr = getTodayDateStr();
+        let currentMood = 4;
+        let currentEnergy = 3;
+        let autoSaveTimer = null;
+        let isCurrentDayDirty = false;
+        let stagedFilesForSkill = [];
+        let reviewItemsPool = [];
+        let currentReviewIdx = 0;
+        let currentPreviewObjectUrl = null;
+
+        // ==========================================
+        // INITIALIZATION
+        // ==========================================
+        document.addEventListener('DOMContentLoaded', async () => {
+            await initIndexedDB();
+            loadFromStorage();
+            loadUserSkills();
+            loadSettings();
+            loadGSheetConfig();
+
+            if (Object.keys(appData).length === 0) {
+                seedInitialSampleData();
+            }
+
+            document.getElementById('current-date-picker').value = currentDateStr;
+            switchTab('journal');
+            loadDateData(currentDateStr);
+            renderSkillChips();
+            updateGlobalMetrics();
+            initSpacedRepetitionReview();
+
+            // Close any open modal with Escape key
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    closeModal('gsheet-modal');
+                    closeModal('goal-modal');
+                    closeModal('confirm-modal');
+                    closePreviewModal();
+                }
+            });
+
+            // Auto-pull from Google Sheet on every app open
+            if (gsheetConfig.url && gsheetConfig.autoPullOnLoad) {
+                pullFromGoogleSheet(true);
+            }
+        });
+
+        // ==========================================
+        // INDEXEDDB FILE VAULT
+        // ==========================================
+        function initIndexedDB() {
+            return new Promise((resolve) => {
+                if (!window.indexedDB) return resolve();
+                const request = indexedDB.open(IDB_NAME, 1);
+                request.onupgradeneeded = (e) => {
+                    const db = e.target.result;
+                    if (!db.objectStoreNames.contains(IDB_STORE)) {
+                        db.createObjectStore(IDB_STORE, { keyPath: 'id' });
+                    }
+                };
+                request.onsuccess = (e) => {
+                    dbInstance = e.target.result;
+                    resolve();
+                };
+                request.onerror = () => resolve();
+            });
+        }
+
+        function saveFileToIDB(fileObj) {
+            return new Promise((resolve, reject) => {
+                if (!dbInstance) return resolve(null);
+                const id = 'file_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
+                const record = {
+                    id,
+                    name: fileObj.name,
+                    type: fileObj.type || 'application/octet-stream',
+                    size: fileObj.size,
+                    blob: fileObj,
+                    uploadedAt: new Date().toISOString()
+                };
+                const tx = dbInstance.transaction(IDB_STORE, 'readwrite');
+                tx.objectStore(IDB_STORE).put(record);
+                tx.oncomplete = () => resolve({ id, name: record.name, type: record.type, size: record.size });
+                tx.onerror = () => reject(tx.error);
+            });
+        }
+
+        function getFileFromIDB(fileId) {
+            return new Promise((resolve) => {
+                if (!dbInstance) return resolve(null);
+                const tx = dbInstance.transaction(IDB_STORE, 'readonly');
+                const req = tx.objectStore(IDB_STORE).get(fileId);
+                req.onsuccess = () => resolve(req.result || null);
+                req.onerror = () => resolve(null);
+            });
+        }
+
+        function deleteFileFromIDB(fileId) {
+            return new Promise((resolve) => {
+                if (!dbInstance) return resolve();
+                const tx = dbInstance.transaction(IDB_STORE, 'readwrite');
+                tx.objectStore(IDB_STORE).delete(fileId);
+                tx.oncomplete = () => resolve();
+                tx.onerror = () => resolve();
+            });
+        }
+
+        // ==========================================
+        // STORAGE & SETTINGS
+        // ==========================================
+        function loadFromStorage() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                appData = raw ? JSON.parse(raw) : {};
+            } catch (e) {
+                appData = {};
+            }
+        }
+
+        function saveToStorage() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+            } catch (e) {
+                showToast('พื้นที่จัดเก็บ LocalStorage เต็ม กรุณาสำรองข้อมูล', 'error');
+            }
+        }
+
+        function loadSettings() {
+            try {
+                const raw = localStorage.getItem(SETTINGS_KEY);
+                if (raw) userSettings = { ...userSettings, ...JSON.parse(raw) };
+            } catch (e) {}
+        }
+
+        function loadUserSkills() {
+            try {
+                const raw = localStorage.getItem(SKILLS_CATALOG_KEY);
+                userSkills = raw ? JSON.parse(raw) : [...DEFAULT_SKILLS];
+            } catch (e) {
+                userSkills = [...DEFAULT_SKILLS];
+            }
+        }
+
+        function saveUserSkills() {
+            try {
+                localStorage.setItem(SKILLS_CATALOG_KEY, JSON.stringify(userSkills));
+            } catch (e) {}
+        }
+
+        function seedInitialSampleData() {
+            const yesterday = offsetDateStr(currentDateStr, -1);
+            appData[yesterday] = {
+                mood: 4,
+                energy: 4,
+                story: "จัดตารางเวลาทำงานได้ดีขึ้น มีเวลาทบทวนความรู้ช่วงเย็นโดยไม่เร่งรีบ",
+                reflection: "ขอบคุณตัวเองที่เริ่มลงมือทำแม้จะมีเวลาแค่ 45 นาที พรุ่งนี้จะลองทำโจทย์จริงเพิ่ม",
+                skills: [
+                    {
+                        id: 'sample_1',
+                        name: 'Python Programming',
+                        duration: 45,
+                        learned: 'เข้าใจการทำงานของ List Comprehension และ Dictionary Methods มากขึ้น ทำให้เขียนโค้ดสั้นและอ่านง่ายขึ้น',
+                        next: 'ฝึกดึงข้อมูล JSON จาก API สาธารณะ',
+                        attachments: []
+                    }
+                ],
+                attachments: [],
+                updatedAt: new Date(Date.now() - 86400000).toISOString()
+            };
+            saveToStorage();
+        }
+
+        // ==========================================
+        // MY SKILLS CATALOG (ADD / REMOVE / SELECT)
+        // ==========================================
+        function toggleAddSkillInput(forceState) {
+            const row = document.getElementById('add-skill-catalog-row');
+            const input = document.getElementById('new-catalog-skill-input');
+            const shouldShow = typeof forceState === 'boolean' ? forceState : row.classList.contains('hidden');
+            row.classList.toggle('hidden', !shouldShow);
+            if (shouldShow) {
+                input.value = '';
+                input.focus();
+            }
+        }
+
+        function addSkillToCatalog() {
+            const input = document.getElementById('new-catalog-skill-input');
+            const name = input.value.trim();
+            if (!name) return;
+
+            if (userSkills.some(s => s.toLowerCase() === name.toLowerCase())) {
+                showToast(`มีสกิล "${name}" อยู่ในรายการแล้ว`, 'info');
+                selectSkillChip(name);
+                toggleAddSkillInput(false);
+                return;
+            }
+
+            userSkills.unshift(name);
+            saveUserSkills();
+            renderSkillChips();
+            updateSkillSuggestions();
+            selectSkillChip(name);
+            toggleAddSkillInput(false);
+            showToast(`เพิ่มสกิล "${name}" ในรายการแล้ว`, 'success');
+        }
+
+        function removeSkillFromCatalog(skillName) {
+            userSkills = userSkills.filter(s => s !== skillName);
+            saveUserSkills();
+            renderSkillChips();
+            updateSkillSuggestions();
+            showToast(`ลบสกิล "${skillName}" ออกจากรายการแล้ว`, 'info');
+        }
+
+        function selectSkillChip(skillName) {
+            const input = document.getElementById('skill-name');
+            input.value = skillName;
+            input.focus();
+        }
+
+        function renderSkillChips() {
+            const container = document.getElementById('skill-catalog-chips');
+            if (!container) return;
+
+            if (userSkills.length === 0) {
+                container.innerHTML = `<span class="text-xs text-muted">ยังไม่มีรายการสกิล กด "+ เพิ่มสกิลใหม่" เพื่อสร้างรายการที่ฝึกบ่อย</span>`;
+                return;
+            }
+
+            container.innerHTML = userSkills.map(skill => {
+                const safeSkill = escapeHTML(skill);
+                const encodedSkill = encodeURIComponent(skill);
+                return `
+                    <div class="inline-flex items-center rounded-full border border-hairline bg-surface hover:border-bronze transition overflow-hidden">
+                        <button type="button" onclick="selectSkillChip(decodeURIComponent('${encodedSkill}'))" class="pl-3 pr-2 py-1 text-xs text-ink hover:text-walnut transition">
+                            ${safeSkill}
+                        </button>
+                        <button type="button" onclick="removeSkillFromCatalog(decodeURIComponent('${encodedSkill}'))" class="pr-2 pl-1 py-1 text-muted hover:text-terracotta transition" title="ลบสกิลนี้จากรายการ">
+                            <i class="ph ph-x text-[11px]"></i>
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // ==========================================
+        // NAVIGATION & DATE HELPERS
+        // ==========================================
+        function switchTab(tab) {
+            ['journal', 'dashboard', 'vault'].forEach(t => {
+                document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
+
+                const dBtn = document.getElementById(`nav-desktop-${t}`);
+                if (dBtn) {
+                    if (t === tab) {
+                        dBtn.classList.add('bg-stoneBg', 'text-walnut', 'font-semibold');
+                        dBtn.classList.remove('text-graphite', 'hover:bg-warmHover');
+                    } else {
+                        dBtn.classList.remove('bg-stoneBg', 'text-walnut', 'font-semibold');
+                        dBtn.classList.add('text-graphite', 'hover:bg-warmHover');
+                    }
+                }
+
+                const mBtn = document.getElementById(`nav-mobile-${t}`);
+                if (mBtn) {
+                    if (t === tab) {
+                        mBtn.classList.add('text-walnut', 'font-semibold');
+                        mBtn.classList.remove('text-muted');
+                    } else {
+                        mBtn.classList.remove('text-walnut', 'font-semibold');
+                        mBtn.classList.add('text-muted');
+                    }
+                }
+            });
+
+            if (tab === 'dashboard') renderDashboard();
+            if (tab === 'vault') renderVault();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function getTodayDateStr() {
+            const now = new Date();
+            const y = now.getFullYear();
+            const m = String(now.getMonth() + 1).padStart(2, '0');
+            const d = String(now.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
+
+        function offsetDateStr(dateStr, days) {
+            const [y, m, d] = dateStr.split('-').map(Number);
+            const dt = new Date(y, m - 1, d + days);
+            return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+        }
+
+        function formatThaiDateFull(dateStr) {
+            const [y, m, d] = dateStr.split('-').map(Number);
+            const dt = new Date(y, m - 1, d);
+            return dt.toLocaleDateString('th-TH', {
+                weekday: 'long',
+                day: 'numeric',
+                month: 'long',
+                year: 'numeric'
+            });
+        }
+
+        function changeDate(delta) {
+            const nextDate = offsetDateStr(currentDateStr, delta);
+            document.getElementById('current-date-picker').value = nextDate;
+            loadDateData(nextDate);
+        }
+
+        function goToToday() {
+            const today = getTodayDateStr();
+            document.getElementById('current-date-picker').value = today;
+            loadDateData(today);
+        }
+
+        // ==========================================
+        // JOURNAL & SKILL ENTRY LOGIC
+        // ==========================================
+        function loadDateData(dateStr) {
+            if (!dateStr) return;
+            clearTimeout(autoSaveTimer);
+            currentDateStr = dateStr;
+            isCurrentDayDirty = false;
+            document.getElementById('display-thai-date').textContent = formatThaiDateFull(dateStr);
+
+            const entry = appData[dateStr] || {
+                mood: 4,
+                energy: 3,
+                story: '',
+                reflection: '',
+                skills: [],
+                attachments: []
+            };
+
+            selectMood(entry.mood || 4, false);
+            selectEnergy(entry.energy || 3, false);
+            document.getElementById('diary-story').value = entry.story || '';
+            document.getElementById('diary-reflection').value = entry.reflection || '';
+            document.getElementById('save-status').innerHTML = `<i class="ph-fill ph-check-circle text-olive"></i> บันทึกแล้ว`;
+
+            renderDailyAttachments(entry.attachments || []);
+            renderSkillLogs(entry.skills || []);
+            updateSkillSuggestions();
+        }
+
+        function selectMood(level, triggerSave = true) {
+            currentMood = level;
+            document.getElementById('mood-label').textContent = MOOD_LABELS[level] || '';
+
+            document.querySelectorAll('.mood-btn').forEach(btn => {
+                const val = parseInt(btn.getAttribute('data-mood'));
+                if (val === level) {
+                    btn.classList.add('border-walnut', 'bg-walnut', 'text-surface');
+                    btn.classList.remove('border-hairline', 'bg-paper', 'text-graphite', 'hover:bg-warmHover');
+                } else {
+                    btn.classList.remove('border-walnut', 'bg-walnut', 'text-surface');
+                    btn.classList.add('border-hairline', 'bg-paper', 'text-graphite', 'hover:bg-warmHover');
+                }
+            });
+            if (triggerSave) autoSaveTrigger();
+        }
+
+        function selectEnergy(level, triggerSave = true) {
+            currentEnergy = level;
+            const state = ENERGY_STATES[level] || ENERGY_STATES[3];
+            document.getElementById('energy-label').textContent = `${state.pct} — ${state.label}`;
+
+            document.querySelectorAll('.energy-btn').forEach(btn => {
+                const val = parseInt(btn.getAttribute('data-energy'));
+                const bar = btn.querySelector('.energy-bar');
+                const num = btn.querySelector('.energy-num');
+                if (val <= level) {
+                    bar.classList.remove('bg-hairline');
+                    bar.classList.add(val === level ? 'bg-walnut' : 'bg-bronze');
+                } else {
+                    bar.classList.remove('bg-walnut', 'bg-bronze');
+                    bar.classList.add('bg-hairline');
+                }
+                if (num) {
+                    num.classList.toggle('text-walnut', val === level);
+                    num.classList.toggle('font-semibold', val === level);
+                    num.classList.toggle('text-muted', val !== level);
+                }
+            });
+            if (triggerSave) autoSaveTrigger();
+        }
+
+        function autoSaveTrigger() {
+            isCurrentDayDirty = true;
+            const statusEl = document.getElementById('save-status');
+            statusEl.innerHTML = `<i class="ph ph-spinner animate-spin text-bronze"></i> กำลังบันทึก...`;
+            clearTimeout(autoSaveTimer);
+            autoSaveTimer = setTimeout(() => {
+                saveCurrentDay(false);
+                statusEl.innerHTML = `<i class="ph-fill ph-check-circle text-olive"></i> บันทึกแล้ว`;
+            }, 600);
+        }
+
+        function saveCurrentDay(showNotification = true) {
+            clearTimeout(autoSaveTimer);
+            const prev = appData[currentDateStr];
+            const story = document.getElementById('diary-story').value.trim();
+            const reflection = document.getElementById('diary-reflection').value.trim();
+
+            if (!showNotification && !isCurrentDayDirty && !prev && !story && !reflection) {
+                return;
+            }
+
+            appData[currentDateStr] = {
+                mood: currentMood,
+                energy: currentEnergy,
+                story: story,
+                reflection: reflection,
+                skills: prev?.skills || [],
+                attachments: prev?.attachments || [],
+                updatedAt: new Date().toISOString()
+            };
+
+            isCurrentDayDirty = false;
+            saveToStorage();
+            updateGlobalMetrics();
+
+            if (showNotification) {
+                document.getElementById('save-status').innerHTML = `<i class="ph-fill ph-check-circle text-olive"></i> บันทึกแล้ว`;
+                showToast('บันทึกข้อมูลประจำวันเรียบร้อยแล้ว', 'success');
+                if (gsheetConfig.autoSync && gsheetConfig.url) {
+                    syncToGoogleSheet(false);
+                }
+            }
+        }
+
+        // ==========================================
+        // DAILY FILE ATTACHMENTS
+        // ==========================================
+        async function handleDailyFileUpload(event) {
+            const files = Array.from(event.target.files || []);
+            if (files.length === 0) return;
+
+            if (!appData[currentDateStr]) {
+                isCurrentDayDirty = true;
+                saveCurrentDay(false);
+            }
+            if (!appData[currentDateStr].attachments) {
+                appData[currentDateStr].attachments = [];
+            }
+
+            for (const f of files) {
+                const meta = await saveFileToIDB(f);
+                if (meta) appData[currentDateStr].attachments.push(meta);
+            }
+
+            appData[currentDateStr].updatedAt = new Date().toISOString();
+            saveToStorage();
+            renderDailyAttachments(appData[currentDateStr].attachments);
+            updateGlobalMetrics();
+            event.target.value = '';
+            showToast(`แนบไฟล์ ${files.length} รายการเรียบร้อย`, 'success');
+        }
+
+        function renderDailyAttachments(attachments) {
+            const container = document.getElementById('daily-attachments-list');
+            if (!attachments || attachments.length === 0) {
+                container.innerHTML = `<p class="text-xs text-muted italic">ยังไม่มีไฟล์แนบสำหรับวันนี้</p>`;
+                return;
+            }
+
+            container.innerHTML = attachments.map(file => `
+                <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-paper border border-hairline text-xs">
+                    <button type="button" onclick="openFilePreview('${file.id}')" class="flex items-center gap-2 min-w-0 text-left hover:text-walnut transition">
+                        <i class="ph ${getFileIcon(file.type)} text-base text-bronze shrink-0"></i>
+                        <span class="truncate font-medium text-ink">${escapeHTML(file.name)}</span>
+                        <span class="text-[11px] text-muted shrink-0">(${formatFileSize(file.size)})</span>
+                    </button>
+                    <button type="button" onclick="removeDailyAttachment('${file.id}')" class="text-muted hover:text-terracotta p-1 shrink-0" title="ลบไฟล์">
+                        <i class="ph ph-trash"></i>
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        async function removeDailyAttachment(fileId) {
+            if (!appData[currentDateStr]) return;
+            appData[currentDateStr].attachments = (appData[currentDateStr].attachments || []).filter(f => f.id !== fileId);
+            appData[currentDateStr].updatedAt = new Date().toISOString();
+            saveToStorage();
+            await deleteFileFromIDB(fileId);
+            renderDailyAttachments(appData[currentDateStr].attachments);
+            updateGlobalMetrics();
+            showToast('ลบไฟล์แนบแล้ว', 'info');
+            if (gsheetConfig.autoSync && gsheetConfig.url) {
+                syncToGoogleSheet(false);
+            }
+        }
+
+        // ==========================================
+        // SKILL LOGS & SKILL ATTACHMENTS
+        // ==========================================
+        function stageSkillFiles(event) {
+            const files = Array.from(event.target.files || []);
+            stagedFilesForSkill = [...stagedFilesForSkill, ...files];
+            event.target.value = '';
+            renderStagedSkillFiles();
+        }
+
+        function removeStagedSkillFile(idx) {
+            stagedFilesForSkill.splice(idx, 1);
+            renderStagedSkillFiles();
+        }
+
+        function renderStagedSkillFiles() {
+            const container = document.getElementById('staged-skill-files');
+            container.innerHTML = stagedFilesForSkill.map((f, idx) => `
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface border border-hairline text-[11px] text-graphite">
+                    <i class="ph ph-paperclip text-bronze"></i>
+                    <span class="max-w-[140px] truncate">${escapeHTML(f.name)}</span>
+                    <button type="button" onclick="removeStagedSkillFile(${idx})" class="hover:text-terracotta"><i class="ph ph-x"></i></button>
+                </span>
+            `).join('');
+        }
+
+        async function addSkillLog(event) {
+            event.preventDefault();
+            const skillName = document.getElementById('skill-name').value.trim();
+            const duration = parseInt(document.getElementById('skill-duration').value) || 0;
+            const learned = document.getElementById('skill-learned').value.trim();
+            const next = document.getElementById('skill-next').value.trim();
+
+            if (!skillName || !learned || duration <= 0) return;
+
+            if (!appData[currentDateStr]) {
+                isCurrentDayDirty = true;
+                saveCurrentDay(false);
+            }
+
+            // Auto-add new skill name to catalog
+            if (!userSkills.some(s => s.toLowerCase() === skillName.toLowerCase())) {
+                userSkills.unshift(skillName);
+                saveUserSkills();
+                renderSkillChips();
+            }
+
+            const savedAttachments = [];
+            for (const f of stagedFilesForSkill) {
+                const meta = await saveFileToIDB(f);
+                if (meta) savedAttachments.push(meta);
+            }
+
+            const newLog = {
+                id: 'skill_' + Date.now(),
+                name: skillName,
+                duration,
+                learned,
+                next,
+                attachments: savedAttachments
+            };
+
+            appData[currentDateStr].skills = appData[currentDateStr].skills || [];
+            appData[currentDateStr].skills.unshift(newLog);
+            appData[currentDateStr].updatedAt = new Date().toISOString();
+
+            saveToStorage();
+            stagedFilesForSkill = [];
+            renderStagedSkillFiles();
+            document.getElementById('skill-form').reset();
+            document.getElementById('skill-duration').value = 30;
+
+            renderSkillLogs(appData[currentDateStr].skills);
+            updateSkillSuggestions();
+            updateGlobalMetrics();
+            showToast(`บันทึกการฝึก "${skillName}" เรียบร้อย`, 'success');
+
+            if (gsheetConfig.autoSync && gsheetConfig.url) {
+                syncToGoogleSheet(false);
+            }
+        }
+
+        function renderSkillLogs(skills) {
+            const list = document.getElementById('skill-logs-list');
+            const totalMin = (skills || []).reduce((sum, s) => sum + (Number(s.duration) || 0), 0);
+            document.getElementById('today-total-skill-time').textContent = `วันนี้: ${formatMinutesThai(totalMin)}`;
+
+            if (!skills || skills.length === 0) {
+                list.innerHTML = `
+                    <div class="text-center py-8 px-4 rounded-xl border border-dashed border-hairline text-xs text-muted">
+                        ยังไม่มีบันทึกการฝึกสกิลสำหรับวันนี้<br>เลือกสกิลด้านบนเพื่อเริ่มจดสิ่งที่ได้เรียนรู้
+                    </div>
+                `;
+                return;
+            }
+
+            list.innerHTML = skills.map(s => `
+                <div class="bg-paper border border-hairline rounded-xl p-4 space-y-2.5">
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="px-2.5 py-0.5 rounded-full bg-walnut text-surface text-xs font-medium">${escapeHTML(s.name)}</span>
+                            <span class="text-xs text-bronze font-medium flex items-center gap-1">
+                                <i class="ph ph-clock"></i> ${s.duration} นาที
+                            </span>
+                        </div>
+                        <button type="button" onclick="confirmDeleteSkill('${s.id}')" class="text-muted hover:text-terracotta p-1 transition" title="ลบรายการนี้">
+                            <i class="ph ph-trash text-base"></i>
+                        </button>
+                    </div>
+                    <p class="text-sm text-ink leading-relaxed whitespace-pre-line">${escapeHTML(s.learned)}</p>
+                    ${s.next ? `
+                        <div class="text-xs text-graphite bg-surface border border-hairline rounded-lg px-3 py-2 flex items-start gap-2">
+                            <i class="ph ph-arrow-bend-down-right text-bronze mt-0.5 shrink-0"></i>
+                            <span><strong>ทำต่อ:</strong> ${escapeHTML(s.next)}</span>
+                        </div>
+                    ` : ''}
+                    ${(s.attachments && s.attachments.length > 0) ? `
+                        <div class="flex flex-wrap gap-1.5 pt-1">
+                            ${s.attachments.map(f => `
+                                <button type="button" onclick="openFilePreview('${f.id}')" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-surface border border-hairline hover:border-bronze text-[11px] text-ink transition">
+                                    <i class="ph ${getFileIcon(f.type)} text-bronze"></i>
+                                    <span class="max-w-[150px] truncate">${escapeHTML(f.name)}</span>
+                                </button>
+                            `).join('')}
+                        </div>
+                    ` : ''}
+                </div>
+            `).join('');
+        }
+
+        function confirmDeleteSkill(skillId) {
+            openConfirmModal(
+                'ลบรายการสกิล',
+                'คุณต้องการลบบันทึกการฝึกสกิลรายการนี้ใช่หรือไม่?',
+                async () => {
+                    const skills = appData[currentDateStr]?.skills || [];
+                    const target = skills.find(s => s.id === skillId);
+                    if (target && target.attachments) {
+                        for (const f of target.attachments) {
+                            await deleteFileFromIDB(f.id);
+                        }
+                    }
+                    appData[currentDateStr].skills = skills.filter(s => s.id !== skillId);
+                    appData[currentDateStr].updatedAt = new Date().toISOString();
+                    saveToStorage();
+                    renderSkillLogs(appData[currentDateStr].skills);
+                    updateGlobalMetrics();
+                    showToast('ลบรายการสกิลแล้ว', 'info');
+                    if (gsheetConfig.autoSync && gsheetConfig.url) {
+                        syncToGoogleSheet(false);
+                    }
+                }
+            );
+        }
+
+        function updateSkillSuggestions() {
+            const datalist = document.getElementById('skill-suggestions');
+            const uniqueSkills = new Set(userSkills);
+            Object.values(appData).forEach(day => {
+                (day.skills || []).forEach(s => uniqueSkills.add(s.name));
+            });
+            datalist.innerHTML = Array.from(uniqueSkills).map(n => `<option value="${escapeHTML(n)}">`).join('');
+        }
+
+        // ==========================================
+        // SPACED REPETITION REVIEW
+        // ==========================================
+        function initSpacedRepetitionReview() {
+            reviewItemsPool = [];
+            Object.keys(appData).forEach(date => {
+                if (date === currentDateStr) return;
+                const day = appData[date];
+                (day.skills || []).forEach(s => {
+                    if (s.learned) {
+                        reviewItemsPool.push({ date, skill: s.name, learned: s.learned });
+                    }
+                });
+            });
+
+            if (reviewItemsPool.length > 0) {
+                currentReviewIdx = Math.floor(Math.random() * reviewItemsPool.length);
+                renderReviewBanner();
+            }
+        }
+
+        function renderReviewBanner() {
+            const banner = document.getElementById('review-banner');
+            if (reviewItemsPool.length === 0) {
+                banner.classList.add('hidden');
+                return;
+            }
+            const item = reviewItemsPool[currentReviewIdx];
+            document.getElementById('review-meta').textContent = `• ${item.skill} (${formatThaiDateFull(item.date)})`;
+            document.getElementById('review-content').textContent = item.learned;
+            banner.classList.remove('hidden');
+        }
+
+        function nextReviewItem() {
+            if (reviewItemsPool.length <= 1) return;
+            currentReviewIdx = (currentReviewIdx + 1) % reviewItemsPool.length;
+            renderReviewBanner();
+        }
+
+        // ==========================================
+        // METRICS, STREAK & WEEKLY GOAL
+        // ==========================================
+        function calculateStreak() {
+            let streak = 0;
+            let cursor = getTodayDateStr();
+            const hasActivity = (d) => {
+                const entry = appData[d];
+                return entry && (entry.story || entry.reflection || (entry.skills && entry.skills.length > 0));
+            };
+
+            if (!hasActivity(cursor)) {
+                cursor = offsetDateStr(cursor, -1);
+            }
+            while (hasActivity(cursor)) {
+                streak++;
+                cursor = offsetDateStr(cursor, -1);
+            }
+            return streak;
+        }
+
+        function calculateWeeklyMinutes() {
+            const today = new Date();
+            const dayOfWeek = today.getDay(); // 0=Sun
+            const mondayOffset = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
+            const todayStr = getTodayDateStr();
+            let total = 0;
+
+            for (let i = 0; i < 7; i++) {
+                const dStr = offsetDateStr(todayStr, mondayOffset + i);
+                const day = appData[dStr];
+                if (day && day.skills) {
+                    total += day.skills.reduce((sum, s) => sum + (Number(s.duration) || 0), 0);
+                }
+            }
+            return total;
+        }
+
+        function getAllFileMetadataList() {
+            const list = [];
+            Object.keys(appData).sort().reverse().forEach(date => {
+                const day = appData[date];
+                (day.attachments || []).forEach(f => {
+                    list.push({ ...f, date, context: 'บันทึกประจำวัน' });
+                });
+                (day.skills || []).forEach(s => {
+                    (s.attachments || []).forEach(f => {
+                        list.push({ ...f, date, context: `สกิล: ${s.name}` });
+                    });
+                });
+            });
+            return list;
+        }
+
+        function updateGlobalMetrics() {
+            const streak = calculateStreak();
+            const weeklyMin = calculateWeeklyMinutes();
+            const targetMin = userSettings.weeklyGoalMinutes || 300;
+            const pct = Math.min(100, Math.round((weeklyMin / targetMin) * 100));
+            const totalFiles = getAllFileMetadataList().length;
+
+            document.getElementById('sidebar-streak').textContent = streak;
+            document.getElementById('mobile-streak').textContent = streak;
+            document.getElementById('sidebar-file-count').textContent = totalFiles;
+            document.getElementById('sidebar-goal-bar').style.width = `${pct}%`;
+            document.getElementById('sidebar-goal-progress').textContent = `${weeklyMin} นาที (${pct}%)`;
+            document.getElementById('sidebar-goal-target').textContent = `เป้า ${targetMin} นาที`;
+        }
+
+        function openGoalModal() {
+            document.getElementById('weekly-goal-input').value = userSettings.weeklyGoalMinutes || 300;
+            openModal('goal-modal');
+        }
+
+        function saveWeeklyGoal() {
+            const val = parseInt(document.getElementById('weekly-goal-input').value);
+            if (!val || val < 15) return;
+            userSettings.weeklyGoalMinutes = val;
+            localStorage.setItem(SETTINGS_KEY, JSON.stringify(userSettings));
+            updateGlobalMetrics();
+            if (!document.getElementById('view-dashboard').classList.contains('hidden')) {
+                renderDashboard();
+            }
+            closeModal('goal-modal');
+            showToast(`ตั้งเป้าหมายรายสัปดาห์เป็น ${val} นาทีแล้ว`, 'success');
+        }
+
+        // ==========================================
+        // DASHBOARD & ANALYTICS
+        // ==========================================
+        function renderDashboard() {
+            const dates = Object.keys(appData).sort().reverse();
+            let totalMinutes = 0;
+            let totalSessions = 0;
+            let moodSum = 0;
+            let moodCount = 0;
+            const skillTotals = {};
+            const energyStats = { 1: { mins: 0, days: 0 }, 2: { mins: 0, days: 0 }, 3: { mins: 0, days: 0 }, 4: { mins: 0, days: 0 }, 5: { mins: 0, days: 0 } };
+
+            dates.forEach(date => {
+                const day = appData[date];
+                const dayMins = (day.skills || []).reduce((sum, s) => sum + (Number(s.duration) || 0), 0);
+                totalMinutes += dayMins;
+                totalSessions += (day.skills || []).length;
+
+                if (day.mood) {
+                    moodSum += Number(day.mood);
+                    moodCount++;
+                }
+                if (day.energy && energyStats[day.energy]) {
+                    energyStats[day.energy].mins += dayMins;
+                    energyStats[day.energy].days += 1;
+                }
+
+                (day.skills || []).forEach(s => {
+                    skillTotals[s.name] = (skillTotals[s.name] || 0) + (Number(s.duration) || 0);
+                });
+            });
+
+            const weeklyMin = calculateWeeklyMinutes();
+            const targetMin = userSettings.weeklyGoalMinutes || 300;
+            const weeklyPct = Math.min(100, Math.round((weeklyMin / targetMin) * 100));
+
+            document.getElementById('stat-total-hours').textContent = (totalMinutes / 60).toFixed(1) + ' ชม.';
+            document.getElementById('stat-total-sessions').textContent = `${totalSessions} ครั้ง (${totalMinutes} นาที)`;
+            document.getElementById('stat-total-days').textContent = `${dates.length} วัน`;
+            document.getElementById('stat-streak-inline').textContent = calculateStreak();
+            document.getElementById('stat-avg-mood').textContent = moodCount ? (moodSum / moodCount).toFixed(1) : '-';
+            document.getElementById('stat-weekly-pct').textContent = `${weeklyPct}%`;
+            document.getElementById('stat-weekly-detail').textContent = `${weeklyMin} / ${targetMin} นาที`;
+
+            // Render Skill Progress Bars
+            const skillBarsEl = document.getElementById('dashboard-skill-bars');
+            const sortedSkills = Object.entries(skillTotals).sort((a, b) => b[1] - a[1]);
+            if (sortedSkills.length === 0) {
+                skillBarsEl.innerHTML = `<p class="text-xs text-muted">ยังไม่มีข้อมูลการฝึกทักษะ</p>`;
+            } else {
+                const maxMin = sortedSkills[0][1] || 1;
+                skillBarsEl.innerHTML = sortedSkills.map(([name, mins]) => {
+                    const widthPct = Math.max(6, Math.round((mins / maxMin) * 100));
+                    return `
+                        <div class="space-y-1">
+                            <div class="flex justify-between text-xs">
+                                <span class="font-medium text-ink">${escapeHTML(name)}</span>
+                                <span class="text-bronze">${formatMinutesThai(mins)}</span>
+                            </div>
+                            <div class="w-full h-2 bg-stoneBg rounded-full overflow-hidden">
+                                <div class="h-full bg-walnut rounded-full" style="width: ${widthPct}%"></div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            // Render Energy vs Learning Correlation
+            const corrEl = document.getElementById('energy-correlation-chart');
+            const avgByEnergy = [5, 4, 3, 2, 1].map(lvl => {
+                const st = energyStats[lvl];
+                return { lvl, avg: st.days ? Math.round(st.mins / st.days) : 0, days: st.days };
+            });
+            const maxAvg = Math.max(...avgByEnergy.map(x => x.avg), 1);
+
+            corrEl.innerHTML = avgByEnergy.map(item => {
+                const state = ENERGY_STATES[item.lvl];
+                const barW = item.avg > 0 ? Math.max(8, Math.round((item.avg / maxAvg) * 100)) : 0;
+                return `
+                    <div class="space-y-1">
+                        <div class="flex justify-between text-xs">
+                            <span class="text-graphite">${state.pct} (${state.label})</span>
+                            <span class="text-walnut font-medium">${item.avg} นาที/วัน <span class="text-muted font-normal">(${item.days} วัน)</span></span>
+                        </div>
+                        <div class="w-full h-2 bg-stoneBg rounded-full overflow-hidden">
+                            <div class="h-full bg-bronze rounded-full transition-all" style="width: ${barW}%"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            renderHistoryList();
+        }
+
+        function renderHistoryList() {
+            const query = (document.getElementById('history-search')?.value || '').trim().toLowerCase();
+            const container = document.getElementById('history-list');
+            const dates = Object.keys(appData).sort().reverse();
+
+            const filtered = dates.filter(date => {
+                if (!query) return true;
+                const d = appData[date];
+                const text = [
+                    date,
+                    d.story || '',
+                    d.reflection || '',
+                    ...(d.skills || []).map(s => `${s.name} ${s.learned} ${s.next || ''}`)
+                ].join(' ').toLowerCase();
+                return text.includes(query);
+            });
+
+            if (filtered.length === 0) {
+                container.innerHTML = `<p class="py-8 text-center text-xs text-muted">ไม่พบข้อมูลที่ตรงกับคำค้นหา</p>`;
+                return;
+            }
+
+            container.innerHTML = filtered.map(date => {
+                const d = appData[date];
+                const mins = (d.skills || []).reduce((s, x) => s + (Number(x.duration) || 0), 0);
+                return `
+                    <div class="py-4 flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                        <div class="space-y-1.5 flex-1">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <button onclick="jumpToDate('${date}')" class="font-serif text-lg font-semibold text-walnut hover:underline">
+                                    ${formatThaiDateFull(date)}
+                                </button>
+                                <span class="text-[11px] px-2 py-0.5 rounded-full bg-paper border border-hairline text-graphite">
+                                    อารมณ์ ${d.mood || '-'}/5 • พลังงาน ${(ENERGY_STATES[d.energy]?.pct) || '-'}
+                                </span>
+                                ${mins > 0 ? `<span class="text-[11px] px-2 py-0.5 rounded-full bg-stoneBg text-walnut font-medium">ฝึก ${formatMinutesThai(mins)}</span>` : ''}
+                            </div>
+                            ${d.story ? `<p class="text-xs text-graphite line-clamp-2 leading-relaxed">${escapeHTML(d.story)}</p>` : ''}
+                            ${(d.skills && d.skills.length > 0) ? `
+                                <div class="flex flex-wrap gap-1.5 pt-1">
+                                    ${d.skills.map(s => `<span class="text-[11px] px-2 py-0.5 rounded bg-paper border border-hairline text-ink">${escapeHTML(s.name)} (${s.duration} น.)</span>`).join('')}
+                                </div>
+                            ` : ''}
+                        </div>
+                        <button onclick="jumpToDate('${date}')" class="text-xs text-bronze hover:text-walnut shrink-0 self-start no-print">
+                            เปิดดู / แก้ไข &rarr;
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function jumpToDate(dateStr) {
+            document.getElementById('current-date-picker').value = dateStr;
+            loadDateData(dateStr);
+            switchTab('journal');
+        }
+
+        // ==========================================
+        // FILE VAULT VIEW & PREVIEW MODAL
+        // ==========================================
+        function renderVault() {
+            const query = (document.getElementById('vault-search')?.value || '').trim().toLowerCase();
+            const grid = document.getElementById('vault-grid');
+            const allFiles = getAllFileMetadataList().filter(f => {
+                if (!query) return true;
+                return `${f.name} ${f.context} ${f.date}`.toLowerCase().includes(query);
+            });
+
+            if (allFiles.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full text-center py-12 bg-surface border border-dashed border-hairline rounded-xl text-xs text-muted">
+                        ยังไม่มีไฟล์งานที่อัปโหลดไว้ คุณสามารถแนบไฟล์ได้จากหน้าบันทึกประจำวันหรือรายการสกิล
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = allFiles.map(file => `
+                <div class="bg-surface border border-hairline rounded-xl p-4 flex flex-col justify-between gap-3 hover:border-bronze transition">
+                    <div class="flex items-start gap-3">
+                        <div class="w-10 h-10 rounded-lg bg-paper border border-hairline flex items-center justify-center text-bronze shrink-0">
+                            <i class="ph ${getFileIcon(file.type)} text-xl"></i>
+                        </div>
+                        <div class="min-w-0 flex-1">
+                            <h4 class="text-sm font-medium text-ink truncate" title="${escapeHTML(file.name)}">${escapeHTML(file.name)}</h4>
+                            <p class="text-[11px] text-bronze mt-0.5">${escapeHTML(file.context)}</p>
+                            <p class="text-[11px] text-muted">${file.date} • ${formatFileSize(file.size)}</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-end gap-2 pt-2 border-t border-hairline">
+                        <button onclick="openFilePreview('${file.id}')" class="px-3 py-1.5 rounded-lg bg-paper hover:bg-warmHover text-xs font-medium text-walnut transition">
+                            เปิดดู / ดาวน์โหลด
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        async function openFilePreview(fileId) {
+            const record = await getFileFromIDB(fileId);
+            if (!record || !record.blob) {
+                showToast('ไม่พบไฟล์ในอุปกรณ์นี้ (อาจถูกอัปโหลดจากอุปกรณ์อื่น)', 'info');
+                return;
+            }
+
+            if (currentPreviewObjectUrl) URL.revokeObjectURL(currentPreviewObjectUrl);
+            currentPreviewObjectUrl = URL.createObjectURL(record.blob);
+
+            document.getElementById('preview-filename').textContent = record.name;
+            document.getElementById('preview-filemeta').textContent = `${formatFileSize(record.size)} • ${record.type}`;
+            const dlBtn = document.getElementById('preview-download-btn');
+            dlBtn.href = currentPreviewObjectUrl;
+            dlBtn.download = record.name;
+
+            const body = document.getElementById('preview-body');
+            if (record.type.startsWith('image/')) {
+                body.innerHTML = `<img src="${currentPreviewObjectUrl}" alt="${escapeHTML(record.name)}" class="max-w-full max-h-[65vh] rounded-lg shadow-sm">`;
+            } else if (record.type === 'application/pdf') {
+                body.innerHTML = `<iframe src="${currentPreviewObjectUrl}" class="w-full h-[65vh] rounded-lg border border-hairline bg-white"></iframe>`;
+            } else if (record.type.startsWith('text/') || /\.(js|py|html|css|json|md|csv|txt)$/i.test(record.name)) {
+                const text = await record.blob.text();
+                body.innerHTML = `<pre class="w-full max-h-[65vh] overflow-auto bg-surface border border-hairline p-4 rounded-lg text-xs text-ink text-left whitespace-pre-wrap">${escapeHTML(text)}</pre>`;
+            } else {
+                body.innerHTML = `
+                    <div class="text-center space-y-3 py-8">
+                        <i class="ph ph-file-text text-5xl text-bronze"></i>
+                        <p class="text-sm text-graphite">ไม่รองรับการแสดงตัวอย่างไฟล์ประเภทนี้โดยตรง</p>
+                        <p class="text-xs text-muted">กดปุ่ม "ดาวน์โหลด" ด้านบนเพื่อเปิดไฟล์ในเครื่อง</p>
+                    </div>
+                `;
+            }
+
+            openModal('preview-modal');
+        }
+
+        function closePreviewModal() {
+            closeModal('preview-modal');
+            if (currentPreviewObjectUrl) {
+                URL.revokeObjectURL(currentPreviewObjectUrl);
+                currentPreviewObjectUrl = null;
+            }
+        }
+
+        // ==========================================
+        // MARKDOWN EXPORT
+        // ==========================================
+        function exportMarkdownReport() {
+            const dates = Object.keys(appData).sort().reverse();
+            let md = `# GrowthLog — รายงานบันทึกประจำวันและการเรียนรู้ทักษะ\n\n`;
+            md += `ส่งออกเมื่อ: ${new Date().toLocaleString('th-TH')}\n\n---\n\n`;
+
+            dates.forEach(date => {
+                const d = appData[date];
+                md += `## ${formatThaiDateFull(date)} (${date})\n`;
+                md += `- **อารมณ์:** ${d.mood || '-'}/5 | **พลังงาน:** ${ENERGY_STATES[d.energy]?.pct || '-'}\n\n`;
+                if (d.story) md += `### เรื่องราวประจำวัน\n${d.story}\n\n`;
+                if (d.reflection) md += `### สะท้อนคิด / สิ่งที่ขอบคุณ\n${d.reflection}\n\n`;
+                if (d.skills && d.skills.length > 0) {
+                    md += `### ทักษะที่ฝึกฝน\n`;
+                    d.skills.forEach(s => {
+                        md += `- **${s.name}** (${s.duration} นาที): ${s.learned}\n`;
+                        if (s.next) md += `  - *แผนทำต่อ:* ${s.next}\n`;
+                    });
+                    md += `\n`;
+                }
+                md += `---\n\n`;
+            });
+
+            const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `GrowthLog_Report_${getTodayDateStr()}.md`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('ดาวน์โหลดรายงาน Markdown เรียบร้อย', 'success');
+        }
+
+        // ==========================================
+        // GOOGLE SHEET 2-WAY SYNC
+        // ==========================================
+        function loadGSheetConfig() {
+            try {
+                const raw = localStorage.getItem(GSHEET_CONFIG_KEY);
+                if (raw) gsheetConfig = { ...gsheetConfig, ...JSON.parse(raw) };
+            } catch (e) {}
+            updateSyncIndicator();
+        }
+
+        function openGSheetModal() {
+            document.getElementById('gsheet-url-input').value = gsheetConfig.url || '';
+            document.getElementById('gsheet-autopull-toggle').checked = gsheetConfig.autoPullOnLoad !== false;
+            document.getElementById('gsheet-autosync-toggle').checked = !!gsheetConfig.autoSync;
+            document.getElementById('gsheet-last-sync').textContent = gsheetConfig.lastSync
+                ? `ซิงค์ล่าสุดเมื่อ: ${gsheetConfig.lastSync}`
+                : 'ยังไม่เคยซิงค์ข้อมูล';
+            openModal('gsheet-modal');
+        }
+
+        function saveGSheetConfig() {
+            gsheetConfig.url = document.getElementById('gsheet-url-input').value.trim();
+            gsheetConfig.autoPullOnLoad = document.getElementById('gsheet-autopull-toggle').checked;
+            gsheetConfig.autoSync = document.getElementById('gsheet-autosync-toggle').checked;
+            localStorage.setItem(GSHEET_CONFIG_KEY, JSON.stringify(gsheetConfig));
+            updateSyncIndicator();
+            showToast('บันทึกการตั้งค่า Google Sheet แล้ว', 'success');
+        }
+
+        function updateSyncIndicator() {
+            const connected = !!gsheetConfig.url;
+            ['desktop-sync-badge', 'mobile-sync-badge'].forEach(id => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                el.classList.toggle('bg-olive', connected);
+                el.classList.toggle('bg-muted', !connected);
+            });
+        }
+
+        async function syncToGoogleSheet(showMsg = true) {
+            if (!gsheetConfig.url) {
+                if (showMsg) showToast('กรุณากรอก Web App URL ก่อนซิงค์', 'info');
+                return;
+            }
+            try {
+                if (showMsg) showToast('กำลังส่งข้อมูลขึ้น Google Sheet...', 'info');
+                const res = await fetch(gsheetConfig.url, {
+                    method: 'POST',
+                    body: JSON.stringify({ data: appData })
+                });
+                const result = await res.json();
+                if (result.status === 'success') {
+                    gsheetConfig.lastSync = new Date().toLocaleString('th-TH');
+                    localStorage.setItem(GSHEET_CONFIG_KEY, JSON.stringify(gsheetConfig));
+                    const lbl = document.getElementById('gsheet-last-sync');
+                    if (lbl) lbl.textContent = `ซิงค์ล่าสุดเมื่อ: ${gsheetConfig.lastSync}`;
+                    if (showMsg) showToast('ส่งข้อมูลขึ้น Google Sheet สำเร็จ', 'success');
+                }
+            } catch (e) {
+                if (showMsg) showToast('ไม่สามารถเชื่อมต่อ Google Sheet ได้ กรุณาตรวจสอบ URL', 'error');
+            }
+        }
+
+        async function pullFromGoogleSheet(silent = false) {
+            if (!gsheetConfig.url) {
+                if (!silent) showToast('กรุณากรอก Web App URL ก่อนดึงข้อมูล', 'info');
+                return;
+            }
+            try {
+                if (!silent) showToast('กำลังดึงข้อมูลล่าสุดจาก Google Sheet...', 'info');
+                const res = await fetch(gsheetConfig.url);
+                const result = await res.json();
+                if (result.status === 'success' && result.data) {
+                    mergeRemoteData(result.data);
+                    saveToStorage();
+                    loadDateData(currentDateStr);
+                    renderSkillChips();
+                    updateGlobalMetrics();
+                    initSpacedRepetitionReview();
+                    if (!document.getElementById('view-dashboard').classList.contains('hidden')) {
+                        renderDashboard();
+                    }
+
+                    const nowTime = new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
+                    gsheetConfig.lastSync = `${getTodayDateStr()} ${nowTime}`;
+                    localStorage.setItem(GSHEET_CONFIG_KEY, JSON.stringify(gsheetConfig));
+                    showToast(silent ? `อัปเดตข้อมูลจาก Google Sheet แล้ว (${nowTime})` : 'ดึงข้อมูลจาก Google Sheet สำเร็จ', 'success');
+                }
+            } catch (e) {
+                if (!silent) showToast('ดึงข้อมูลไม่สำเร็จ กรุณาตรวจสอบสิทธิ์การเข้าถึง (Anyone)', 'error');
+            }
+        }
+
+        function mergeRemoteData(remoteData) {
+            Object.keys(remoteData).forEach(date => {
+                const localDay = appData[date];
+                const remoteDay = remoteData[date];
+                if (!localDay) {
+                    appData[date] = remoteDay;
+                } else {
+                    const localTime = new Date(localDay.updatedAt || 0).getTime();
+                    const remoteTime = new Date(remoteDay.updatedAt || 0).getTime();
+                    if (remoteTime >= localTime) {
+                        appData[date] = remoteDay;
+                    }
+                }
+            });
+        }
+
+        function copyAppsScript() {
+            const text = document.getElementById('apps-script-code').textContent;
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            showToast('คัดลอกโค้ด Google Apps Script แล้ว', 'success');
+        }
+
+        // ==========================================
+        // UI HELPERS (MODALS, TOAST, FORMATTERS)
+        // ==========================================
+        function openModal(id) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.classList.remove('hidden');
+            el.classList.add('flex');
+        }
+
+        function closeModal(id) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.classList.add('hidden');
+            el.classList.remove('flex');
+        }
+
+        function openConfirmModal(title, message, onConfirm) {
+            document.getElementById('confirm-title').textContent = title;
+            document.getElementById('confirm-message').textContent = message;
+            const okBtn = document.getElementById('confirm-ok-btn');
+            const newBtn = okBtn.cloneNode(true);
+            okBtn.parentNode.replaceChild(newBtn, okBtn);
+            newBtn.addEventListener('click', async () => {
+                closeModal('confirm-modal');
+                await onConfirm();
+            });
+            openModal('confirm-modal');
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const colorClass = type === 'success'
+                ? 'bg-walnut text-surface'
+                : type === 'error'
+                    ? 'bg-terracotta text-surface'
+                    : 'bg-ink text-surface';
+            toast.className = `px-4 py-2.5 rounded-lg shadow-lg text-xs font-medium transition-all duration-300 pointer-events-auto ${colorClass}`;
+            toast.textContent = message;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                setTimeout(() => toast.remove(), 300);
+            }, 2800);
+        }
+
+        function formatMinutesThai(mins) {
+            if (!mins) return '0 นาที';
+            const h = Math.floor(mins / 60);
+            const m = mins % 60;
+            if (h > 0 && m > 0) return `${h} ชม. ${m} นาที`;
+            if (h > 0) return `${h} ชม.`;
+            return `${m} นาที`;
+        }
+
+        function formatFileSize(bytes) {
+            if (!bytes) return '0 B';
+            if (bytes < 1024) return bytes + ' B';
+            if (bytes < 1048576) return (bytes / 1024).toFixed(1) + ' KB';
+            return (bytes / 1048576).toFixed(1) + ' MB';
+        }
+
+        function getFileIcon(mime) {
+            if (!mime) return 'ph-file';
+            if (mime.startsWith('image/')) return 'ph-image';
+            if (mime === 'application/pdf') return 'ph-file-pdf';
+            if (mime.startsWith('text/')) return 'ph-file-code';
+            return 'ph-file-text';
+        }
+
+        function escapeHTML(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+    </script>
+</body>
+</html>
